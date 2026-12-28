@@ -50,8 +50,6 @@ endif
 # Enable LTO.
 ifdef FHEROES2_WITH_LTO
     CCFLAGS  := $(CCFLAGS) -flto
-    CFLAGS   := $(CFLAGS) -flto
-    CXXFLAGS := $(CXXFLAGS) -flto
     LDFLAGS  := $(LDFLAGS) -flto
 
     # Get the LTO needed utilities.
