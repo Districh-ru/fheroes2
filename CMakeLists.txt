@@ -25,6 +25,31 @@ file(STRINGS ${CMAKE_SOURCE_DIR}/version.txt FHEROES2_VERSION LIMIT_COUNT 1 REGE
 
 project(fheroes2 VERSION ${FHEROES2_VERSION} LANGUAGES C CXX)
 
+if (CMAKE_BUILD_TYPE STREQUAL "Release")
+	if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+		# GCC compiler needs extra utilities for LTO
+		find_program(GCC_AR_EXECUTABLE NAMES gcc-ar)
+		find_program(GCC_RANLIB_EXECUTABLE NAMES gcc-ranlib)
+
+		if(GCC_AR_EXECUTABLE AND GCC_RANLIB_EXECUTABLE)
+			set(CMAKE_AR "${GCC_AR_EXECUTABLE}" CACHE FILEPATH "Archiver for LTO" FORCE)
+			set(CMAKE_RANLIB "${GCC_RANLIB_EXECUTABLE}" CACHE FILEPATH "Ranlib for LTO" FORCE)
+		endif()
+	endif()
+
+	include(CheckIPOSupported)
+	# This policy is set to add IPO flags for the current compiler or produce an error if CMake does not know the flags.
+	cmake_policy(SET CMP0069 NEW)
+	check_ipo_supported(RESULT IPO_SUPPORTED OUTPUT IPO_ERROR LANGUAGES C CXX)
+
+	if (IPO_SUPPORTED)
+		set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON CACHE BOOL "Enable Link-Time Optimization (IPO/LTO) for Release builds")
+		message(STATUS "LTO/IPO: enabled for Release builds.")
+	else ()
+		message(STATUS "LTO/IPO is not supported: ${IPO_ERROR}")
+	endif ()
+endif ()
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_EXTENSIONS OFF)
 

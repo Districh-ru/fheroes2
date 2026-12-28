@@ -47,6 +47,23 @@ else
 CCFLAGS := $(CCFLAGS) -O3
 endif
 
+# Enable LTO.
+ifdef FHEROES2_WITH_LTO
+    CCFLAGS  := $(CCFLAGS) -flto
+    CFLAGS   := $(CFLAGS) -flto
+    CXXFLAGS := $(CXXFLAGS) -flto
+    LDFLAGS  := $(LDFLAGS) -flto
+
+    # Get the LTO needed utilities.
+    ifneq (,$(shell $(CXX) --version 2>/dev/null | grep -i clang))
+        AR     := llvm-ar
+        RANLIB := llvm-ranlib
+    else
+        AR     := gcc-ar
+        RANLIB := gcc-ranlib
+    endif
+endif
+
 ifneq ($(or $(FHEROES2_WITH_ASAN),$(FHEROES2_WITH_TSAN)),)
 SANITIZERS := undefined
 
@@ -156,7 +173,7 @@ endif
 CCFLAGS := $(CCFLAGS) $(SDL_FLAGS)
 LIBS := $(SDL_LIBS) $(LIBS)
 
-export CC CXX AR CCFLAGS CFLAGS CXXFLAGS CPPFLAGS LDFLAGS LIBS TARGET
+export CC CXX AR RANLIB CCFLAGS CFLAGS CXXFLAGS CPPFLAGS LDFLAGS LIBS TARGET
 
 .PHONY: all clean
 
